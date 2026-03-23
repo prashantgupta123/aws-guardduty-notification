@@ -1,0 +1,89 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "PlayAlertAudio",
+  "Metadata": {
+    "entryPointPosition": {"x": 20, "y": 20},
+    "ActionMetadata": {
+      "PlayAlertAudio": {"position": {"x": 200, "y": 20}},
+      "GreetEngineer": {"position": {"x": 400, "y": 20}},
+      "SetSessionAttributes": {"position": {"x": 600, "y": 20}},
+      "StartLexInteraction": {"position": {"x": 800, "y": 20}},
+      "Disconnect": {"position": {"x": 1000, "y": 20}}
+    }
+  },
+  "Actions": [
+    {
+      "Identifier": "PlayAlertAudio",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": {
+          "Text": "$.Attributes.audioUrl",
+          "TextType": "ssml"
+        },
+        "SSML": "<speak>This is an automated AWS security alert. <break time='500ms'/> <prosody rate='slow'>A GuardDuty finding has been escalated and requires your immediate attention.</prosody> <break time='1s'/> Please listen carefully to the incident details.</speak>"
+      },
+      "Transitions": {
+        "NextAction": "GreetEngineer",
+        "Errors": [{"NextAction": "GreetEngineer", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "GreetEngineer",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "SSML": "<speak>Hello. I am your AI security assistant. I have full context on this incident and can answer your questions. You can ask me things like: What instance is affected? What is the threat? What should I do? Or, who owns this resource? Please speak your question after the tone.</speak>"
+      },
+      "Transitions": {
+        "NextAction": "SetSessionAttributes",
+        "Errors": [{"NextAction": "SetSessionAttributes", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "SetSessionAttributes",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "incidentId": {"Type": "External", "Attribute": "incidentId"},
+          "riskLevel": {"Type": "External", "Attribute": "riskLevel"},
+          "resourceId": {"Type": "External", "Attribute": "resourceId"}
+        }
+      },
+      "Transitions": {
+        "NextAction": "StartLexInteraction",
+        "Errors": [{"NextAction": "StartLexInteraction", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "StartLexInteraction",
+      "Type": "ConnectParticipantWithLex",
+      "Parameters": {
+        "LexBot": {
+          "Name": "SecuritySOCBot",
+          "Alias": "PROD"
+        },
+        "SessionAttributes": {
+          "incidentId": {"Type": "External", "Attribute": "incidentId"}
+        }
+      },
+      "Transitions": {
+        "NextAction": "Disconnect",
+        "Conditions": [
+          {
+            "NextAction": "StartLexInteraction",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": ["$.LexResult.SessionState.Intent.Name", "AskQuestion"]
+            }
+          }
+        ],
+        "Errors": [{"NextAction": "Disconnect", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "Disconnect",
+      "Type": "DisconnectParticipant",
+      "Parameters": {},
+      "Transitions": {}
+    }
+  ]
+}

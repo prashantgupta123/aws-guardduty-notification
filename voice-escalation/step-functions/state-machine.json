@@ -1,0 +1,115 @@
+{
+  "Comment": "AI Voice SOC Escalation — triggered when GuardDuty triage requires_escalation=true",
+  "StartAt": "CheckEscalationFlag",
+  "States": {
+    "CheckEscalationFlag": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.triage.risk_assessment.requires_escalation",
+          "BooleanEquals": true,
+          "Next": "WriteIncidentContext"
+        }
+      ],
+      "Default": "EscalationNotRequired"
+    },
+
+    "EscalationNotRequired": {
+      "Type": "Succeed",
+      "Comment": "Triage did not flag escalation — workflow ends here"
+    },
+
+    "WriteIncidentContext": {
+      "Type": "Task",
+      "Resource": "${IncidentContextWriterArn}",
+      "ResultPath": "$.context_result",
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.ServiceException", "Lambda.AWSLambdaException"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "EscalationFailed",
+          "ResultPath": "$.error"
+        }
+      ],
+      "Next": "PrepareVoiceInput"
+    },
+
+    "PrepareVoiceInput": {
+      "Type": "Pass",
+      "Comment": "Flatten context_result fields into the top-level payload for voice-alert-generator",
+      "Parameters": {
+        "incident_id.$": "$.context_result.incident_id",
+        "resource_id.$": "$.context_result.resource_id",
+        "resource_type.$": "$.context_result.resource_type",
+        "risk_level.$": "$.context_result.risk_level",
+        "description.$": "$.context_result.description",
+        "region.$": "$.context_result.region",
+        "triage.$": "$.triage",
+        "finding_detail.$": "$.finding_detail"
+      },
+      "Next": "GenerateVoiceAlert"
+    },
+
+    "GenerateVoiceAlert": {
+      "Type": "Task",
+      "Resource": "${VoiceAlertGeneratorArn}",
+      "ResultPath": "$",
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.ServiceException", "Lambda.AWSLambdaException"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "EscalationFailed",
+          "ResultPath": "$.error"
+        }
+      ],
+      "Next": "TriggerOutboundCall"
+    },
+
+    "TriggerOutboundCall": {
+      "Type": "Task",
+      "Resource": "${ConnectCallTriggerArn}",
+      "ResultPath": "$",
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.ServiceException", "Lambda.AWSLambdaException"],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "EscalationFailed",
+          "ResultPath": "$.error"
+        }
+      ],
+      "Next": "EscalationComplete"
+    },
+
+    "EscalationComplete": {
+      "Type": "Succeed",
+      "Comment": "Outbound call placed — AI assistant active on the call"
+    },
+
+    "EscalationFailed": {
+      "Type": "Fail",
+      "Error": "EscalationWorkflowFailed",
+      "Cause": "One or more escalation steps failed — check CloudWatch Logs"
+    }
+  }
+}

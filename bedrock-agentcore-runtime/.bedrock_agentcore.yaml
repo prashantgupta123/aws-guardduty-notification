@@ -1,0 +1,122 @@
+default_agent: guardduty_triage_agent
+agents:
+  guardduty_forensics_agent:
+    name: guardduty_forensics_agent
+    language: python
+    node_version: '20'
+    entrypoint: opentelemetry-instrument python /Users/prashantgupta/Documents/personal/devops-automation/aws-guardduty-notification/bedrock-agentcore-runtime/forensics_agent.py
+    deployment_type: direct_code_deploy
+    runtime_type: PYTHON_3_13
+    platform: linux/arm64
+    container_runtime: null
+    source_path: /Users/prashantgupta/Documents/personal/devops-automation/aws-guardduty-notification/bedrock-agentcore-runtime
+    aws:
+      execution_role: arn:aws:iam::123456789123:role/AmazonBedrockAgentCoreSDKRuntime-ap-south-1-3c6b0d5e8b
+      execution_role_auto_create: false
+      account: '123456789123'
+      region: ap-south-1
+      ecr_repository: null
+      ecr_auto_create: false
+      s3_path: s3://bedrock-agentcore-codebuild-sources-123456789123-ap-south-1
+      s3_auto_create: false
+      network_configuration:
+        network_mode: PUBLIC
+        network_mode_config: null
+      protocol_configuration:
+        server_protocol: HTTP
+      observability:
+        enabled: true
+      lifecycle_configuration:
+        idle_runtime_session_timeout: 600
+        max_lifetime: null
+    bedrock_agentcore:
+      agent_id: guardduty_forensics_agent-MkbOrWF2UR
+      agent_arn: arn:aws:bedrock-agentcore:ap-south-1:123456789123:runtime/guardduty_forensics_agent-MkbOrWF2UR
+      agent_session_id: null
+    codebuild:
+      project_name: null
+      execution_role: null
+      source_bucket: null
+    memory:
+      mode: NO_MEMORY
+      memory_id: null
+      memory_arn: null
+      memory_name: null
+      event_expiry_days: 30
+      first_invoke_memory_check_done: false
+      was_created_by_toolkit: false
+    identity:
+      credential_providers: []
+      workload: null
+    aws_jwt:
+      enabled: false
+      audiences: []
+      signing_algorithm: ES384
+      issuer_url: null
+      duration_seconds: 300
+    authorizer_configuration: null
+    request_header_configuration: null
+    oauth_configuration: null
+    api_key_env_var_name: null
+    api_key_credential_provider_name: null
+    is_generated_by_agentcore_create: false
+  guardduty_triage_agent:
+    name: guardduty_triage_agent
+    language: python
+    node_version: '20'
+    entrypoint: opentelemetry-instrument python /Users/prashantgupta/Documents/personal/devops-automation/aws-guardduty-notification/bedrock-agentcore-runtime/triage_agent.py
+    deployment_type: direct_code_deploy
+    runtime_type: PYTHON_3_13
+    platform: linux/arm64
+    container_runtime: null
+    source_path: /Users/prashantgupta/Documents/personal/devops-automation/aws-guardduty-notification/bedrock-agentcore-runtime
+    aws:
+      execution_role: arn:aws:iam::123456789123:role/AmazonBedrockAgentCoreSDKRuntime-ap-south-1-3c6b0d5e8b
+      execution_role_auto_create: false
+      account: '123456789123'
+      region: ap-south-1
+      ecr_repository: null
+      ecr_auto_create: false
+      s3_path: s3://bedrock-agentcore-codebuild-sources-123456789123-ap-south-1
+      s3_auto_create: false
+      network_configuration:
+        network_mode: PUBLIC
+        network_mode_config: null
+      protocol_configuration:
+        server_protocol: HTTP
+      observability:
+        enabled: true
+      lifecycle_configuration:
+        idle_runtime_session_timeout: 300
+        max_lifetime: null
+    bedrock_agentcore:
+      agent_id: guardduty_triage_agent-gXiUXN3HRr
+      agent_arn: arn:aws:bedrock-agentcore:ap-south-1:123456789123:runtime/guardduty_triage_agent-gXiUXN3HRr
+      agent_session_id: null
+    codebuild:
+      project_name: null
+      execution_role: null
+      source_bucket: null
+    memory:
+      mode: NO_MEMORY
+      memory_id: null
+      memory_arn: null
+      memory_name: null
+      event_expiry_days: 30
+      first_invoke_memory_check_done: false
+      was_created_by_toolkit: false
+    identity:
+      credential_providers: []
+      workload: null
+    aws_jwt:
+      enabled: false
+      audiences: []
+      signing_algorithm: ES384
+      issuer_url: null
+      duration_seconds: 300
+    authorizer_configuration: null
+    request_header_configuration: null
+    oauth_configuration: null
+    api_key_env_var_name: null
+    api_key_credential_provider_name: null
+    is_generated_by_agentcore_create: false

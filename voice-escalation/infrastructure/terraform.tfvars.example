@@ -1,0 +1,23 @@
+# Copy this file to terraform.tfvars and fill in your values
+
+aws_region = "ap-south-1"
+
+# Amazon Connect — get these from the Connect console
+# NOTE: Connect is NOT available in ap-south-1 (Mumbai).
+# Create your Connect instance in us-east-1 (N. Virginia).
+connect_region          = "us-east-1"
+connect_instance_id     = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+connect_contact_flow_id = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+connect_source_phone    = "+12025551234"   # Claimed number in your Connect instance (US DID)
+
+# On-call engineer phone number (E.164 format)
+oncall_phone_number = "+919876543210"
+
+# IAM role name of the existing GuardDuty Lambda (from CloudFormation stack)
+existing_guardduty_lambda_role_name = "guardduty-notifications-guardduty-lambda-role"
+
+tags = {
+  Project     = "GuardDuty-Voice-SOC"
+  Environment = "production"
+  ManagedBy   = "Terraform"
+}

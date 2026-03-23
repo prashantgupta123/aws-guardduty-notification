@@ -1,0 +1,94 @@
+{
+    "finding_summary": "A root-privileged shell process executed a suspicious uname command within an ECS container running on a non-production Kong API gateway cluster.",
+    "resource": {
+        "type": "ECSCluster",
+        "id": "arn:aws:ecs:ap-south-1:<AWS_ACCOUNT_ID>:cluster/non-prod-example-kong",
+        "region": "ap-south-1",
+        "account_id": "<AWS_ACCOUNT_ID>",
+        "environment_tags": {
+            "Environment": "non-prod",
+            "Project": "Example",
+            "Module": "ECS/CLUSTER",
+            "Feature": "app-services",
+            "ManagedBy": "DevOps"
+        },
+        "public_exposure": false
+    },
+    "threat_analysis": {
+        "category": [
+            "Command Execution",
+            "Reconnaissance"
+        ],
+        "attack_vector": "Network",
+        "privilege_level": "Root",
+        "persistence_detected": false,
+        "lateral_movement_risk": true,
+        "data_exfiltration_risk": false
+    },
+    "risk_assessment": {
+        "base_severity": "Low",
+        "calculated_risk": "Medium",
+        "requires_escalation": true,
+        "reasoning": "Base severity is Low (GuardDuty severity 1), but escalated to Medium due to: (1) process executed as root (UID 0), (2) suspicious reconnaissance command (uname) which is a footprinting indicator commonly used in post-compromise enumeration, (3) executed within a containerized application (Kong API gateway) that could facilitate lateral movement, and (4) the command lineage chain (nginx → perl → sh) suggests potential script injection or unexpected process spawning.",
+        "blast_radius_estimate": "Container-scoped initial impact; potential to pivot to EC2 host and other ECS tasks sharing the same cluster infrastructure"
+    },
+    "business_impact": "Execution of reconnaissance commands in a production-adjacent API gateway container indicates potential compromise or misconfigurations that could lead to unauthorized discovery of system topology, leading to lateral movement attacks, data theft, or service disruption. Kong is a critical API gateway; compromise could impact all downstream services.",
+    "immediate_containment": [
+        "Isolate the affected ECS task immediately by stopping task i-09fcc81849fbf30d5",
+        "Review and restrict outbound network access from security group sg-0003f0e606bd56ec2 to prevent data exfiltration or C2 communication",
+        "Capture container logs and runtime memory dump for forensic analysis before termination",
+        "Scan the container image sha256:9a40a133ff20a0444bc7269fbe4a026feff33c7b1e884ca477a5f59da2bba842 for known vulnerabilities and malware",
+        "Temporarily scale down the ECS service to prevent automatic replacement with potentially compromised container instances"
+    ],
+    "investigation_steps": [
+        "Retrieve full container logs from CloudWatch Logs for task arn:aws:ecs:ap-south-1:<AWS_ACCOUNT_ID>:task/non-prod-example-kong/1dffc1bac9564c98b3b8b02b9412b939 covering 30 minutes before and after 2026-02-26T01:34:02.282Z",
+        "Query VPC Flow Logs for all ingress and egress traffic from ENI eni-096cdd9523f760b8c to identify command origin and data exfiltration",
+        "Examine container process tree to determine if uname execution was legitimate (expected application behavior) or injected",
+        "Review nginx configuration and Lua scripts within the Kong container for signs of compromise or malicious modifications",
+        "Check EC2 Systems Manager Session Manager history and SSM agent logs on i-09fcc81849fbf30d5 for unauthorized access",
+        "Inspect IAM role arn:aws:iam::<AWS_ACCOUNT_ID>:instance-profile/non-prod-example-kong-asg-profile for overly permissive policies that could enable privilege escalation",
+        "Review ECS task role and execution role policies for unnecessary permissions",
+        "Correlate findings with CloudTrail logs for any API calls from the EC2 instance during the time window",
+        "Scan sister ECS tasks in the same cluster for similar suspicious activity patterns"
+    ],
+    "remediation_actions": [
+        "Terminate the affected ECS task and the underlying EC2 instance i-09fcc81849fbf30d5 to prevent persistence",
+        "Force pull the latest verified Kong container image and restart ECS service with updated image digest",
+        "Implement runtime security policy using ECS Container Insights or AWS GuardDuty to block root process execution in Kong containers",
+        "Rebuild the EC2 AMI ami-01a44ef95e6722453 with security hardening and patched dependencies",
+        "Enable ECS Exec logging and audit all shell access to containers going forward",
+        "Restrict IAM instance profile permissions to least-privilege: remove EC2:Describe*, S3:Get*, and any write permissions not needed by Kong",
+        "Implement network egress filtering to block outbound connections from Kong containers to non-whitelisted destinations",
+        "Add readOnlyRootFilesystem: true and drop dangerous Linux capabilities (CAP_SYS_PTRACE, CAP_SYS_ADMIN) in ECS task definition",
+        "Review and rotate all credentials used by Kong service (database passwords, API keys, secrets in environment variables)"
+    ],
+    "long_term_prevention": [
+        "Implement Pod Security Standards equivalent controls for ECS: enforce non-root user execution, restrict privileged escalation, and drop all capabilities by default",
+        "Deploy runtime threat detection (e.g., Falco, Sysdig) to alert on suspicious process lineage chains in containers",
+        "Establish image scanning at ECR push-time with threshold enforcement to block vulnerable images from deployment",
+        "Enforce least-privilege IAM roles using AWS Identity Center and scoped temporary credentials instead of long-lived instance profiles",
+        "Implement network policies/security groups to restrict inter-service communication within ECS cluster to only necessary traffic",
+        "Conduct regular penetration testing and container escape simulations on ECS infrastructure",
+        "Automate log aggregation and SIEM integration for ECS audit events and container runtime logs",
+        "Establish change control process requiring approval before deploying new container images to production/non-prod clusters"
+    ],
+    "automation_feasibility": {
+        "can_auto_remediate": true,
+        "recommended_automation": [
+            "Auto-stop suspicious ECS tasks that trigger GuardDuty Execution:Runtime findings with severity >= Low",
+            "Auto-detach the IAM instance profile and attach a restricted policy version pending manual review",
+            "Auto-trigger ECS service redeploy with previous known-good image digest if suspicious command detected",
+            "Auto-snapshot EC2 instance EBS volumes for forensic analysis before termination",
+            "Auto-notify on-call security team via SNS/PagerDuty and create incident ticket in JIRA"
+        ],
+        "risk_of_auto_remediation": "Medium"
+    },
+    "mitre_attack_mapping": [
+        "T1059 - Command and Scripting Interpreter",
+        "T1592 - Gather Victim Host Information",
+        "T1526 - Enumerate System Information",
+        "T1651 - Enumerate System Processes",
+        "T1040 - Traffic Sniffing (potential based on nginx parent process)"
+    ],
+    "confidence_score": "92%"
+}

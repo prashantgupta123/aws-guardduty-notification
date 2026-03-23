@@ -1,0 +1,278 @@
+{
+    "version": "0",
+    "id": "fae62256-f29a-623a-1c4b-7d7dc8b0e75f",
+    "detail-type": "GuardDuty Finding",
+    "source": "aws.guardduty",
+    "account": "<AWS_ACCOUNT_ID>",
+    "time": "2026-02-26T01:40:00Z",
+    "region": "ap-south-1",
+    "resources": [],
+    "detail": {
+        "accountId": "<AWS_ACCOUNT_ID>",
+        "arn": "arn:aws:guardduty:ap-south-1:<AWS_ACCOUNT_ID>:detector/4acd9ab9425092c302b054cebff16875/finding/94ce4bcc9ee7bdf33cb0963e2043127b",
+        "createdAt": "2026-02-26T01:38:48.399Z",
+        "id": "94ce4bcc9ee7bdf33cb0963e2043127b",
+        "partition": "aws",
+        "region": "ap-south-1",
+        "resource": {
+            "ecsClusterDetails": {
+                "activeServicesCount": null,
+                "arn": "arn:aws:ecs:ap-south-1:<AWS_ACCOUNT_ID>:cluster/non-prod-example-kong",
+                "name": "non-prod-example-kong",
+                "registeredContainerInstancesCount": null,
+                "runningTasksCount": null,
+                "status": "ACTIVE",
+                "tags": [
+                    {
+                        "key": "Project",
+                        "value": "Example"
+                    },
+                    {
+                        "key": "Owner",
+                        "value": "test1@example.com"
+                    },
+                    {
+                        "key": "CreatedBy",
+                        "value": "test2@example.com"
+                    },
+                    {
+                        "key": "ManagedBy",
+                        "value": "DevOps"
+                    },
+                    {
+                        "key": "Environment",
+                        "value": "non-prod"
+                    },
+                    {
+                        "key": "Module",
+                        "value": "ECS/CLUSTER"
+                    },
+                    {
+                        "key": "Feature",
+                        "value": "app-services"
+                    },
+                    {
+                        "key": "Name",
+                        "value": "non-prod-example-kong"
+                    },
+                    {
+                        "key": "Workspace",
+                        "value": "non-prod_ap-south-1"
+                    }
+                ],
+                "taskDetails": {
+                    "arn": "arn:aws:ecs:ap-south-1:<AWS_ACCOUNT_ID>:task/non-prod-example-kong/1dffc1bac9564c98b3b8b02b9412b939",
+                    "containers": [
+                        {
+                            "containerRuntime": "docker",
+                            "id": "31e65bc89e11ffd4ae00afe1396ce4f240580d64f6cfc9f01b07d4ef8c2a7933",
+                            "image": "<AWS_ACCOUNT_ID>.dkr.ecr.ap-south-1.amazonaws.com/non-prod-example-kong:non-prod_latest@sha256:14a2f0cb782570157d69a4ff6c8004d0a597591f066ec8158451f16d01b2edf5",
+                            "imagePrefix": "<AWS_ACCOUNT_ID>.dkr.ecr.ap-south-1.amazonaws.com",
+                            "imageUid": "sha256:9a40a133ff20a0444bc7269fbe4a026feff33c7b1e884ca477a5f59da2bba842",
+                            "name": "kong-manager",
+                            "securityContext": null,
+                            "volumeMounts": null
+                        }
+                    ],
+                    "createdAt": null,
+                    "definitionArn": "arn:aws:ecs:ap-south-1:<AWS_ACCOUNT_ID>:task-definition/non-prod-example-kong-manager",
+                    "group": null,
+                    "launchType": "EC2",
+                    "startedAt": null,
+                    "startedBy": null,
+                    "tags": null,
+                    "version": null,
+                    "volumes": null
+                }
+            },
+            "instanceDetails": {
+                "availabilityZone": "ap-south-1b",
+                "iamInstanceProfile": {
+                    "arn": "arn:aws:iam::<AWS_ACCOUNT_ID>:instance-profile/non-prod-example-kong-asg-profile",
+                    "id": "AIPA4MTWIKDYT4NYMNA5V"
+                },
+                "imageDescription": "Amazon Linux AMI 2023.0.20250523 arm64 ECS HVM EBS",
+                "imageId": "ami-01a44ef95e6722453",
+                "instanceId": "i-09fcc81849fbf30d5",
+                "instanceState": "running",
+                "instanceType": "t4g.medium",
+                "launchTime": "2026-02-26T01:31:17.000Z",
+                "networkInterfaces": [
+                    {
+                        "ipv6Addresses": [],
+                        "networkInterfaceId": "eni-096cdd9523f760b8c",
+                        "privateDnsName": "ip-10-46-85-20.ap-south-1.compute.internal",
+                        "privateIpAddress": "10.46.85.20",
+                        "privateIpAddresses": [
+                            {
+                                "privateDnsName": "ip-10-46-85-20.ap-south-1.compute.internal",
+                                "privateIpAddress": "10.46.85.20"
+                            }
+                        ],
+                        "securityGroups": [
+                            {
+                                "groupId": "sg-0003f0e606bd56ec2",
+                                "groupName": "non-prod-example-kong-asg-sg"
+                            }
+                        ],
+                        "subnetId": "subnet-0a73db160e1614d8c",
+                        "vpcId": "vpc-000352c9c5a314267"
+                    }
+                ],
+                "outpostArn": null,
+                "platform": null,
+                "productCodes": [],
+                "tags": [
+                    {
+                        "key": "aws:ec2:fleet-id",
+                        "value": "fleet-b62cc4a4-101f-43b4-ac98-860a19962ca4"
+                    },
+                    {
+                        "key": "Project",
+                        "value": "Example"
+                    },
+                    {
+                        "key": "Environment",
+                        "value": "non-prod"
+                    },
+                    {
+                        "key": "Workspace",
+                        "value": "non-prod_ap-south-1"
+                    },
+                    {
+                        "key": "CreatedBy",
+                        "value": "test2@example.com"
+                    },
+                    {
+                        "key": "aws:autoscaling:groupName",
+                        "value": "non-prod-example-kong"
+                    },
+                    {
+                        "key": "Feature",
+                        "value": "app-services"
+                    },
+                    {
+                        "key": "ManagedBy",
+                        "value": "DevOps"
+                    },
+                    {
+                        "key": "aws:ec2launchtemplate:id",
+                        "value": "lt-03c3dde74d53ecec3"
+                    },
+                    {
+                        "key": "Module",
+                        "value": "EC2/ASG"
+                    },
+                    {
+                        "key": "Name",
+                        "value": "non-prod-example-kong"
+                    },
+                    {
+                        "key": "Owner",
+                        "value": "test1@example.com"
+                    },
+                    {
+                        "key": "aws:ec2launchtemplate:version",
+                        "value": "2"
+                    }
+                ]
+            },
+            "resourceType": "ECSCluster"
+        },
+        "schemaVersion": "2.0",
+        "service": {
+            "additionalInfo": {
+                "value": "{}",
+                "type": "default"
+            },
+            "archived": false,
+            "count": 1,
+            "detectorId": "4acd9ab9425092c302b054cebff16875",
+            "eventFirstSeen": "2026-02-26T01:34:02.282Z",
+            "eventLastSeen": "2026-02-26T01:34:02.282Z",
+            "featureName": "RuntimeMonitoring",
+            "runtimeDetails": {
+                "context": {
+                    "commandLineExample": "sh -c \"uname <options>\""
+                },
+                "process": {
+                    "euid": 0,
+                    "executablePath": "/usr/bin/dash",
+                    "executableSha256": "c883d9c27228339580994a1d0ea960645368c7d1b960a712bd0c655860c2d0d7",
+                    "lineage": [
+                        {
+                            "euid": 0,
+                            "executablePath": "/usr/local/openresty/nginx/sbin/nginx",
+                            "name": "nginx",
+                            "namespacePid": 113,
+                            "parentUuid": "e07f5074-6e3a-4ede-086f-d00748bbdbbd",
+                            "pid": 3245,
+                            "startTime": 1772069641.133,
+                            "userId": 0,
+                            "uuid": "16a73d73-b18c-32c7-1201-a7b6f9799f7a"
+                        },
+                        {
+                            "euid": 0,
+                            "executablePath": "/usr/bin/perl",
+                            "name": "perl",
+                            "namespacePid": 111,
+                            "parentUuid": "a31dd6ae-0ca4-95dc-de90-a73d8cb48d6f",
+                            "pid": 3243,
+                            "startTime": 1772069641.125,
+                            "userId": 0,
+                            "uuid": "e07f5074-6e3a-4ede-086f-d00748bbdbbd"
+                        },
+                        {
+                            "euid": 0,
+                            "executablePath": "/usr/bin/dash",
+                            "name": "sh",
+                            "namespacePid": 110,
+                            "parentUuid": "78aa8b68-2355-d667-d1b1-1d6c4fd333c5",
+                            "pid": 3242,
+                            "startTime": 1772069641.124,
+                            "userId": 0,
+                            "uuid": "a31dd6ae-0ca4-95dc-de90-a73d8cb48d6f"
+                        },
+                        {
+                            "euid": 0,
+                            "executablePath": "/usr/local/openresty/nginx/sbin/nginx",
+                            "name": "nginx",
+                            "namespacePid": 108,
+                            "parentUuid": "8d0cb61b-563f-8e87-3115-296d5bd4604f",
+                            "pid": 3240,
+                            "startTime": 1772069641.047,
+                            "userId": 0,
+                            "uuid": "78aa8b68-2355-d667-d1b1-1d6c4fd333c5"
+                        },
+                        {
+                            "euid": 0,
+                            "executablePath": "/usr/bin/perl",
+                            "name": "perl",
+                            "namespacePid": 1,
+                            "parentUuid": "021f971b-d0f8-c56b-43b3-ddf77bd22c07",
+                            "pid": 2914,
+                            "startTime": 1772069593.593,
+                            "userId": 0,
+                            "uuid": "8d0cb61b-563f-8e87-3115-296d5bd4604f"
+                        }
+                    ],
+                    "name": "sh",
+                    "namespacePid": 123,
+                    "parentUuid": "16a73d73-b18c-32c7-1201-a7b6f9799f7a",
+                    "pid": 3255,
+                    "pwd": "/",
+                    "startTime": 1772069642.289,
+                    "user": "root",
+                    "userId": 0,
+                    "uuid": "9daa0514-da33-a452-8ac3-8cd5df5f8e07"
+                }
+            },
+            "serviceName": "guardduty"
+        },
+        "severity": 1,
+        "type": "Execution:Runtime/SuspiciousCommand",
+        "updatedAt": "2026-02-26T01:38:48.399Z",
+        "title": "A resource of type ECSCluster has executed a suspicious command.",
+        "description": "Process sh in ECSCluster has executed the suspicious command sh -c \"uname <options>\"."
+    }
+}

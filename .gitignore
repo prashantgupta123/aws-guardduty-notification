@@ -1,0 +1,128 @@
+# ============================================
+# AWS GuardDuty Notification System .gitignore
+# ============================================
+
+# ── Credentials and Secrets ──────────────────
+input.json
+*.pem
+*.key
+*.env
+.env
+.env.*
+credentials
+config
+secrets.json
+
+# ── AWS ──────────────────────────────────────
+.aws/
+
+# ── Terraform ────────────────────────────────
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+.terraform/
+.terraform.lock.hcl
+terraform.tfvars
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# ── Python ───────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+*.manifest
+*.spec
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ── Virtual Environments ─────────────────────
+venv/
+ENV/
+env/
+.venv
+
+# ── Lambda Deployment ────────────────────────
+lambda-deployment.zip
+package/
+*.zip
+
+# ── Bedrock AgentCore ────────────────────────
+.bedrock_agentcore/
+*.hash
+dependencies.zip
+
+# ── IDE and Editors ──────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+
+# ── Logs ─────────────────────────────────────
+*.log
+logs/
+*.out
+
+# ── Testing ──────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
+
+# ── Documentation ────────────────────────────
+docs/_build/
+site/
+
+# ── OS Generated ─────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ── Backup Files ─────────────────────────────
+*.bak
+*.backup
+*.old
+*.orig
+
+# ── Temporary Files ──────────────────────────
+*.tmp
+*.temp
+tmp/
+temp/
+
+# ── Response Files (from testing) ────────────
+response.json
+test_response.json

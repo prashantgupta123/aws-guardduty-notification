@@ -1,0 +1,97 @@
+{
+  "botName": "SecuritySOCBot",
+  "description": "AI Security Assistant for GuardDuty incident Q&A during on-call voice escalation",
+  "dataPrivacy": {"childDirected": false},
+  "idleSessionTTLInSeconds": 300,
+  "roleArn": "${LexBotRoleArn}",
+  "botLocales": [
+    {
+      "localeId": "en_US",
+      "description": "English (US)",
+      "nluIntentConfidenceThreshold": 0.40,
+      "voiceSettings": {
+        "voiceId": "Joanna",
+        "engine": "neural"
+      },
+      "intents": [
+        {
+          "name": "AskQuestion",
+          "description": "Engineer asks any question about the security incident",
+          "fulfillmentCodeHook": {"enabled": true},
+          "sampleUtterances": [
+            {"utterance": "What instance is affected"},
+            {"utterance": "Which resource is compromised"},
+            {"utterance": "What is the threat"},
+            {"utterance": "What type of attack is this"},
+            {"utterance": "What should I do"},
+            {"utterance": "What are the next steps"},
+            {"utterance": "How do I respond"},
+            {"utterance": "Who owns this instance"},
+            {"utterance": "Who is the owner"},
+            {"utterance": "What is the risk level"},
+            {"utterance": "How severe is this"},
+            {"utterance": "What region is affected"},
+            {"utterance": "Is there lateral movement"},
+            {"utterance": "Has data been exfiltrated"},
+            {"utterance": "What MITRE techniques are involved"},
+            {"utterance": "Should I isolate the instance"},
+            {"utterance": "What is the blast radius"},
+            {"utterance": "Tell me more about this incident"},
+            {"utterance": "{Question}"}
+          ],
+          "slots": [
+            {
+              "name": "Question",
+              "slotTypeName": "AMAZON.FreeFormInput",
+              "valueElicitationSetting": {
+                "slotConstraint": "Optional",
+                "promptSpecification": {
+                  "messageGroups": [
+                    {
+                      "message": {
+                        "plainTextMessage": {
+                          "value": "What would you like to know about this incident?"
+                        }
+                      }
+                    }
+                  ],
+                  "maxRetries": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "EndCall",
+          "description": "Engineer wants to end the call",
+          "fulfillmentCodeHook": {"enabled": false},
+          "sampleUtterances": [
+            {"utterance": "I'm done"},
+            {"utterance": "End call"},
+            {"utterance": "Goodbye"},
+            {"utterance": "That's all"},
+            {"utterance": "Thank you"},
+            {"utterance": "I have enough information"}
+          ],
+          "closingResponse": {
+            "messageGroups": [
+              {
+                "message": {
+                  "plainTextMessage": {
+                    "value": "Thank you. Please take immediate action on this incident. Goodbye."
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "FallbackIntent",
+          "description": "Catch-all for unrecognized input",
+          "parentIntentSignature": "AMAZON.FallbackIntent",
+          "fulfillmentCodeHook": {"enabled": true}
+        }
+      ]
+    }
+  ]
+}

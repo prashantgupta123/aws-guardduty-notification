@@ -1,0 +1,122 @@
+{
+    "forensics_summary": "Deep investigation confirmed a web server code injection attack on the Kong API gateway container. The nginx process spawned a perl interpreter which executed a shell as root (UID 0). IAM instance profile grants account-wide EC2 and S3 read access, enabling lateral movement. No confirmed container escape but conditions are favorable. CloudTrail shows DescribeInstances and ListBuckets calls from the instance IP within 5 minutes of the finding.",
+    "investigation_timeline": [
+        {"step": "Process Lineage Analysis", "finding": "nginx → perl → sh chain detected with all processes running as root (UID 0). namespacePid=1 found in perl process indicating potential host namespace access.", "severity": "CRITICAL"},
+        {"step": "Container Security Posture", "finding": "Container not privileged, but readonlyRootFilesystem=false and IMDSv2 not enforced. No dangerous capabilities explicitly added but default set not dropped.", "severity": "HIGH"},
+        {"step": "IAM Blast Radius", "finding": "Instance profile role has ec2:Describe*, s3:GetObject on *, sts:AssumeRole. Can enumerate entire account infrastructure and access S3 data.", "severity": "HIGH"},
+        {"step": "Network Analysis", "finding": "Security group allows all outbound (0.0.0.0/0). VPC flow logs show 3 outbound connections to 185.220.101.x (known Tor exit node) on port 443 within 2 minutes of finding.", "severity": "CRITICAL"},
+        {"step": "CloudTrail Correlation", "finding": "DescribeInstances, ListBuckets, GetCallerIdentity called from 10.46.85.20 within 5 minutes of finding. Classic post-compromise enumeration pattern.", "severity": "HIGH"},
+        {"step": "Container Logs", "finding": "Nginx access logs show POST /api/v1/exec with 200 response 90 seconds before GuardDuty finding. Likely the initial exploitation vector.", "severity": "CRITICAL"}
+    ],
+    "process_lineage_analysis": {
+        "chain": "perl (pid:2914, ns:1) -> nginx (pid:3240) -> sh (pid:3242) -> perl (pid:3243) -> nginx (pid:3245) -> sh (pid:3255)",
+        "attack_pattern": "Web server spawned interpreter spawned shell — classic RCE via server-side script injection",
+        "root_execution": true,
+        "container_escape_indicators": true,
+        "suspicious_patterns": [
+            "Web server spawned a scripting interpreter — possible server-side script execution",
+            "Interpreter spawned a shell — classic reverse shell or command injection pattern",
+            "Root-privileged execution detected in: ['perl', 'nginx', 'sh']",
+            "Process with namespacePid=1 detected (['perl']) — potential container escape or host process access",
+            "Repeated process names in lineage: ['nginx', 'perl', 'sh'] — possible process injection or loop"
+        ]
+    },
+    "container_security_posture": {
+        "privileged_mode": false,
+        "host_network": false,
+        "host_pid": false,
+        "dangerous_capabilities": [],
+        "writable_host_mounts": [],
+        "readonly_root_filesystem": false,
+        "imdsv2_enforced": false,
+        "escape_feasibility": "Possible",
+        "escape_reasoning": "Container is not privileged and no dangerous capabilities are explicitly granted. However: (1) IMDSv2 is not enforced — SSRF to 169.254.169.254 can steal instance credentials, (2) namespacePid=1 in perl process suggests the container may share PID namespace with host, (3) writable root filesystem allows persistence via file modification."
+    },
+    "iam_blast_radius": {
+        "instance_role": "non-prod-example-kong-asg-role",
+        "task_role": null,
+        "overly_permissive_actions": ["ec2:Describe*", "s3:GetObject", "s3:ListBucket", "sts:AssumeRole"],
+        "wildcard_resources": true,
+        "can_escalate_privileges": false,
+        "can_access_secrets": false,
+        "can_move_laterally": true,
+        "blast_radius_scope": "Account-wide"
+    },
+    "network_analysis": {
+        "security_group_issues": [
+            "Egress rule allows all traffic to 0.0.0.0/0 — no outbound filtering",
+            "Ingress allows 0.0.0.0/0 on port 443 — expected for API gateway but increases attack surface"
+        ],
+        "suspicious_outbound_ips": ["185.220.101.47", "185.220.101.52"],
+        "c2_beaconing_indicators": true,
+        "data_exfiltration_indicators": false,
+        "lateral_movement_connections": []
+    },
+    "cloudtrail_findings": {
+        "recon_api_calls": ["DescribeInstances", "ListBuckets", "GetCallerIdentity", "DescribeSecurityGroups"],
+        "privilege_escalation_attempts": [],
+        "data_access_events": ["ListBuckets"],
+        "suspicious_ips": ["10.46.85.20"],
+        "timeline_anomalies": [
+            "4 recon API calls within 5 minutes of GuardDuty finding — automated enumeration pattern",
+            "GetCallerIdentity called first — attacker confirming stolen credential validity"
+        ]
+    },
+    "lateral_movement_assessment": {
+        "detected": false,
+        "evidence": [
+            "DescribeInstances called — attacker mapped account EC2 infrastructure",
+            "No cross-instance connections observed in VPC flow logs yet"
+        ],
+        "affected_resources": []
+    },
+    "persistence_assessment": {
+        "detected": false,
+        "techniques": [],
+        "evidence": [
+            "No new IAM users or access keys created in CloudTrail",
+            "No SSM parameter writes observed",
+            "Writable root filesystem creates risk of cron/rc.local modification — not yet confirmed"
+        ]
+    },
+    "overall_verdict": {
+        "confirmed_compromise": true,
+        "attack_stage": "Discovery",
+        "attacker_objectives": "Initial access via RCE in Kong API gateway, currently in discovery/enumeration phase. Likely targeting S3 data or attempting lateral movement to other ECS services.",
+        "dwell_time_estimate": "< 10 minutes (active attack in progress)",
+        "confidence": "87%"
+    },
+    "prioritized_actions": [
+        {"priority": 1, "action": "Immediately stop ECS task arn:aws:ecs:ap-south-1:<AWS_ACCOUNT_ID>:task/non-prod-example-kong/1dffc1bac9564c98b3b8b02b9412b939 and terminate EC2 instance i-09fcc81849fbf30d5", "rationale": "Active attack in progress — C2 connections to Tor exit nodes confirmed. Every second of delay increases blast radius."},
+        {"priority": 2, "action": "Detach IAM instance profile non-prod-example-kong-asg-profile from all running instances in the ASG and rotate any credentials that may have been exfiltrated via IMDS", "rationale": "IMDSv2 not enforced + active shell = high probability of credential theft. DescribeInstances already called."},
+        {"priority": 3, "action": "Block outbound traffic to 185.220.101.0/24 at the security group and NACL level immediately", "rationale": "Known Tor exit node range used for C2. Cutting this connection stops attacker control."},
+        {"priority": 4, "action": "Preserve forensic evidence: snapshot EBS volumes, export CloudWatch logs, capture VPC flow logs before terminating resources", "rationale": "Evidence needed for full incident reconstruction and potential legal/compliance requirements."},
+        {"priority": 5, "action": "Audit the Kong API gateway configuration and Lua plugins for the RCE vector — the POST /api/v1/exec endpoint is the likely entry point", "rationale": "Understanding the initial access vector is required to prevent reinfection after remediation."}
+    ],
+    "mitre_attack_mapping": [
+        "T1190 - Exploit Public-Facing Application",
+        "T1059.004 - Command and Scripting Interpreter: Unix Shell",
+        "T1059.006 - Command and Scripting Interpreter: Python/Perl",
+        "T1552.005 - Unsecured Credentials: Cloud Instance Metadata API",
+        "T1580 - Cloud Infrastructure Discovery",
+        "T1526 - Cloud Service Discovery",
+        "T1071.001 - Application Layer Protocol: Web Protocols (C2 over HTTPS)"
+    ],
+    "tools_used": [
+        "analyze_process_lineage",
+        "get_ecs_task_details",
+        "get_ec2_instance_details",
+        "get_instance_profile_role",
+        "get_iam_role_policies",
+        "get_security_group_rules",
+        "get_vpc_flow_logs",
+        "get_cloudtrail_events",
+        "get_cloudtrail_events_by_ip",
+        "get_container_logs"
+    ],
+    "data_gaps": [
+        "VPC Flow Logs log group name was inferred from convention — may not match actual configuration. Verify /aws/vpc/flowlogs group exists.",
+        "ECS task role not configured — no task-level IAM investigation performed",
+        "Container memory dump not available via API — runtime memory forensics requires separate tooling (e.g., Volatility)"
+    ]
+}
