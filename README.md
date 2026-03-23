@@ -17,27 +17,36 @@ The system features:
 
 ## Architecture
 
-```
-┌─────────────────┐    ┌──────────────────┐    ┌──────────────────────────┐
-│   GuardDuty     │    │   EventBridge    │    │   Lambda Function        │
-│   Findings      │───▶│      Rule        │───▶│   (Processor)            │
-└─────────────────┘    └──────────────────┘    └──────────┬───────────────┘
-                                                           │
-                                              ┌────────────▼────────────┐
-                                              │  Bedrock AgentCore      │
-                                              │  Triage Agent           │
-                                              │  (Claude Haiku via      │
-                                              │   Strands SDK)          │
-                                              └────────────┬────────────┘
-                                                           │ Enriched Risk Assessment
-                       ┌───────────────────────────────────┼──────────────────────────┐
-                       │                                   │                          │
-                       ▼                                   ▼                          ▼
-              ┌─────────────────┐               ┌─────────────────┐       ┌─────────────────┐
-              │   SNS Topic     │               │   SMTP Email    │       │  Google Chat    │
-              │   Notification  │               │   Alert         │       │   Webhook       │
-              └─────────────────┘               └─────────────────┘       └─────────────────┘
-```
+### Basic Architecture
+
+<p align="center">
+  <img src="docs/guardduty-architecture.png" alt="GuardDuty AI Notification Architecture" width="800"/>
+</p>
+
+The system follows an event-driven architecture:
+
+1. **GuardDuty** detects security findings in your AWS environment
+2. **EventBridge** rule triggers on GuardDuty findings
+3. **Lambda Function** processes the finding and orchestrates the workflow
+4. **Bedrock AgentCore** runs AI agents for analysis:
+   - **Triage Agent** (Required): Analyzes every finding, computes risk levels
+   - **Forensics Agent** (Optional): Deep investigation for high-risk findings only
+5. **Multi-Channel Notifications**: Sends enriched alerts via SNS, Email, and Google Chat
+6. **CloudWatch**: Captures logs and traces for observability
+
+### Complete Architecture (with Voice Escalation)
+
+<p align="center">
+  <img src="docs/guardduty-complete-architecture.png" alt="Complete Architecture with Voice Escalation" width="800"/>
+</p>
+
+The complete system includes optional voice escalation for critical incidents:
+
+- **Step Functions** orchestrates the escalation workflow
+- **DynamoDB** stores incident context for interactive queries
+- **Amazon Polly** converts alerts to speech
+- **Amazon Connect** places outbound calls to on-call engineers
+- **Amazon Lex** provides AI-powered Q&A during the call
 
 ### Key Components
 
